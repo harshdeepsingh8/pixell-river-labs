@@ -1,3 +1,4 @@
+import { Show, SignInButton } from "@clerk/react";
 import { useEffect, useState } from "react";
 import { getRoles } from "../../../repositories/organizationRepo";
 import type { Role } from "../../../types/role";
@@ -47,7 +48,18 @@ export function Organization() {
         </table>
       </section>
 
-      <AddRole onCreated={refreshRoles} />
+      <Show when="signed-in">
+        <AddRole onCreated={refreshRoles} />
+      </Show>
+
+      <Show when="signed-out">
+        <section className={styles.input} aria-label="Sign in to add a role">
+          <p>Log in to add a role.</p>
+          <SignInButton mode="modal">
+            <button type="button">Log in</button>
+          </SignInButton>
+        </section>
+      </Show>
     </>
   );
 }

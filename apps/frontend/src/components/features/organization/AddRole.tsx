@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import { useForm } from "../../../hooks/useForm";
 import { createOrganizationPerson } from "../../../services/organizationService";
 import styles from "../Features.module.css";
@@ -7,13 +8,26 @@ interface AddRoleProps {
 }
 
 export function AddRole({ onCreated }: AddRoleProps) {
+  const { getToken } = useAuth();
+
   const { values, errors, message, update, handleSubmit, isSubmitting } = useForm(
     {
       firstName: "",
       lastName: "",
       role: "",
     },
-    createOrganizationPerson,
+    async (values) => {
+      const token = await getToken();
+
+      if (!token) {
+        return {
+          success: false as const,
+          errors: { form: "Log in again before adding a person." },
+        };
+      }
+
+      return createOrganizationPerson(values, token);
+    },
     onCreated,
   );
 
