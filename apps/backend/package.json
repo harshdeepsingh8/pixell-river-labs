@@ -22,7 +22,9 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@clerk/express": "^2.1.103",
     "@prisma/client": "^6.19.3",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10"
   }
 }

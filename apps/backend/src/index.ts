@@ -1,4 +1,5 @@
 ﻿import "dotenv/config";
+import { clerkMiddleware } from "@clerk/express";
 import express from "express";
 import cors from "cors";
 import { directoryRoutes } from "./routes/directoryRoutes";
@@ -19,6 +20,7 @@ app.use((req, res, next) => {
 });
 
 app.use(cors({ origin: frontendOrigin }));
+app.use(clerkMiddleware({ authorizedParties: [frontendOrigin] }));
 app.use(express.json());
 app.use("/api", directoryRoutes);
 
