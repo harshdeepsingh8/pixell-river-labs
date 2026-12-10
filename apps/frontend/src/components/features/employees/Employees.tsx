@@ -1,5 +1,6 @@
 import { Show, SignInButton, useAuth } from "@clerk/react";
-import { useEffect, useState } from "react";
+import Fuse from "fuse.js";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "../../../hooks/useForm";
 import { getDepartments } from "../../../repositories/employeeRepo";
 import { createEmployee } from "../../../services/employeeService";
@@ -10,6 +11,41 @@ export function Employees() {
   const { getToken } = useAuth();
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loadError, setLoadError] = useState("");
+  const [searchText, setSearchText] = useState("");
+
+  const employeeSearch = useMemo(() => {
+    const entries = departments.flatMap((department) =>
+      department.employees.map((employee) => ({
+        employee,
+        fullName: `${employee.firstName} ${employee.lastName}`,
+      })),
+    );
+
+    return new Fuse(entries, {
+      keys: ["fullName"],
+      threshold: 0.3,
+      ignoreLocation: true,
+    });
+  }, [departments]);
+
+  const searchTerm = searchText.trim();
+
+  const visibleDepartments = useMemo(() => {
+    if (!searchTerm) return departments;
+
+    const matchingEmployees = new Set(
+      employeeSearch.search(searchTerm).map(({ item }) => item.employee),
+    );
+
+    return departments
+      .map((department) => ({
+        ...department,
+        employees: department.employees.filter((employee) =>
+          matchingEmployees.has(employee),
+        ),
+      }))
+      .filter((department) => department.employees.length > 0);
+  }, [departments, employeeSearch, searchTerm]);
 
   useEffect(() => {
     getDepartments()
@@ -47,7 +83,22 @@ export function Employees() {
         <h1>Employees by Department</h1>
         {loadError && <p role="alert">{loadError}</p>}
 
-        {departments.map((department) => (
+        <div>
+          <label htmlFor="employee-search">Search employees </label>
+          <input
+            id="employee-search"
+            type="search"
+            placeholder="Enter an employee name"
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+          />
+        </div>
+
+        {!loadError && searchTerm && visibleDepartments.length === 0 && (
+          <p role="status">No employees match your search.</p>
+        )}
+
+        {visibleDepartments.map((department) => (
           <section key={department.id}>
             <h2>{department.name}</h2>
             <ul className={styles.employees}>
@@ -76,7 +127,9 @@ export function Employees() {
                 onChange={(event) => update("firstName", event.target.value)}
               />
               {errors.firstName && (
-                <p className={styles.error} role="alert">{errors.firstName}</p>
+                <p className={styles.error} role="alert">
+                  {errors.firstName}
+                </p>
               )}
             </div>
 
@@ -90,7 +143,9 @@ export function Employees() {
                 onChange={(event) => update("lastName", event.target.value)}
               />
               {errors.lastName && (
-                <p className={styles.error} role="alert">{errors.lastName}</p>
+                <p className={styles.error} role="alert">
+                  {errors.lastName}
+                </p>
               )}
             </div>
 
@@ -110,11 +165,15 @@ export function Employees() {
                 ))}
               </select>
               {errors.departmentId && (
-                <p className={styles.error} role="alert">{errors.departmentId}</p>
+                <p className={styles.error} role="alert">
+                  {errors.departmentId}
+                </p>
               )}
             </div>
 
-            <button type="submit" disabled={isSubmitting}>Add Employee</button>
+            <button type="submit" disabled={isSubmitting}>
+              Add Employee
+            </button>
             {message && <p role="status">{message}</p>}
           </form>
         </section>
