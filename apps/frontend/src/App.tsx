@@ -1,18 +1,18 @@
-import { Route, Routes } from "react-router-dom";
-import { Employees } from "./components/features/employees/Employees";
-import { Organization } from "./components/features/organization/Organization";
-import { Layout } from "./components/layout/Layout";
 
-function App() {
+import EmployeesLab from "./EmployeesLab";
+
+export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Layout />}>
-        <Route index element={<Employees />} />
-        <Route path="employees" element={<Employees />} />
-        <Route path="organization" element={<Organization />} />
-      </Route>
-    </Routes>
+    <>
+      <header>
+        <h1>Pixell River Financial</h1>
+      </header>
+
+      <EmployeesLab />
+
+      <footer>
+        <p>Pixell River Financial</p>
+      </footer>
+    </>
   );
 }
-
-export default App;
