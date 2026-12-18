@@ -1,18 +1,47 @@
-import { Route, Routes } from "react-router-dom";
-import { Employees } from "./components/features/employees/Employees";
-import { Organization } from "./components/features/organization/Organization";
-import { Layout } from "./components/layout/Layout";
 
-function App() {
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useInRouterContext
+} from "react-router-dom";
+
+import Layout from "./Layout";
+import EmployeesLab from "./EmployeesLab";
+import Organization from "./Organization";
+
+function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Layout />}>
-        <Route index element={<Employees />} />
-        <Route path="employees" element={<Employees />} />
-        <Route path="organization" element={<Organization />} />
+        <Route
+          index
+          element={<Navigate to="/employees" replace />}
+        />
+
+        <Route
+          path="employees"
+          element={<EmployeesLab />}
+        />
+
+        <Route
+          path="organization"
+          element={<Organization />}
+        />
       </Route>
     </Routes>
   );
 }
 
-export default App;
+export default function App() {
+  const hasRouter = useInRouterContext();
+
+  return hasRouter ? (
+    <AppRoutes />
+  ) : (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  );
+}
